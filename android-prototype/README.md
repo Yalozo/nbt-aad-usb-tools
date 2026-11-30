@@ -2,7 +2,20 @@
 
 Установка, обновление, проверка состояния и удаление NBT-AAD на BMW и MINI с NBT Evo ID5/ID6. Приложение использует тот же `nbt-aad.sh`, что и установщики для Windows и macOS. Подключите ENET через USB–Ethernet или подключите телефон и ГУ к одной локальной сети с Wi-Fi. Для SSH нужен root-доступ к своему ГУ.
 
-**Кодирование ГУ перед установкой.** В разделе `3000 HMI` должны быть включены `A4A = aktiv` и `REMOTE_HMI = aktiv`. Остальные параметры для вашей прошивки проверьте по требованиям NBT-AAD. Без нужного кодирования HMI может пропустить плагин, поэтому пункт Android Auto не появится даже после успешного копирования файлов. Кодирование выполняется отдельно через E-Sys, BimmerCode или другой совместимый инструмент. [Требования NBT-AAD к кодированию](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)
+**CarPlay не требуется.** В актуальных сборках NBT-AAD можно использовать **Use WiFi Direct Network** или **Android Auto over USB (beta)** в настройках Android Auto на ГУ, затем выполнить **Restart**. Для Wi-Fi Direct нужны работающие Wi-Fi/Miracast и приведённое ниже кодирование. Для USB нужен кабель с передачей данных. [Уточнение автора NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)
+
+**Кодирование ГУ перед установкой.** В актуальном списке автора для следующих параметров указано значение `aktiv`.
+
+| Раздел ГУ | Параметры |
+| --- | --- |
+| `3000 HMI`, загрузка плагина | `REMOTE_HMI`, `A4A`, `A4A_REMOTE_APPS` / `A4A_REMOTE_APS` |
+| `3002 AUDIO_TUNER_TRAFFIC`, Bluetooth | `A4A_ANDROID` |
+| `3003 TELEFON_TELEMATIK_ONLINE`, беспроводное подключение | `A4A_WIRELESS_ANDROID` |
+| `3000 HMI`, дополнительно для Wi-Fi Direct | `ENT_MIRACAST`, `ENT_MC_WLAN_STREAM_DMP`, `ENT_MIRACAST_DISPLAY_SETTINGS`, `WLAN_WIFI_DIRECT`, `WLAN_STATUS`, `WLAN_AP` |
+
+Для Wi-Fi Direct также включите **Vehicle WiFi** в **Manage Mobile Devices → Settings** на ГУ.
+
+В списке кодирования автора используется имя `A4A_REMOTE_APS`, а в описании загрузки HMI — `A4A_REMOTE_APPS`. Сверяйте доступное имя с CAFD своего ГУ. Для самой загрузки плагина HMI достаточно одного из `A4A`, `A4A_REMOTE_APPS`, `REMOTE_HMI` или `TOUCH_COMMAND`; таблица приводит полный рекомендованный автором набор для работы Android Auto. Кодирование выполняется отдельно через E-Sys, BimmerCode, BimmerUtility, ProTool или другой совместимый инструмент. [Актуальные требования NBT-AAD к кодированию](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)
 
 1. Подключите USB–Ethernet-адаптер к телефону и кабелю ENET или подключите телефон и ГУ к одной локальной сети. Включите зажигание и нажмите **«Состояние»**.
 2. Нажмите **«Проверить релизы»**, чтобы выбрать сборку из официального проекта Sq00ky. Режим **«Авто»** выбирает последний подходящий стабильный релиз. Для просмотра бета-релизов включите соответствующий флажок.

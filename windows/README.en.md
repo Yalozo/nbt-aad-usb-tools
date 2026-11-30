@@ -2,11 +2,24 @@
 
 [Русский](README.md) · [macOS guide](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/macos/README.en.md)
 
-NBT-AAD PC 0.1.20 bundles USB installer 0.4.5. It installs, updates, and removes [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on BMW and MINI vehicles with compatible NBT Evo ID5/ID6. It transfers files over SSH through a wired ENET connection.
+NBT-AAD PC 0.1.21 bundles USB installer 0.4.5. It installs, updates, and removes [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on BMW and MINI vehicles with compatible NBT Evo ID5/ID6. It transfers files over SSH through a wired ENET connection.
 
 
 Version 0.1.17 keeps the discovered LAN gateway and source adapter when SSH is closed. It checks the standard link-local SSH addresses through that adapter and searches the local subnet for QNX when needed. Connect the computer and head unit to the same LAN to use Wi-Fi.
-**Head unit coding before installation.** Enable `A4A = aktiv` and `REMOTE_HMI = aktiv` under `3000 HMI`. Check the NBT-AAD coding requirements for the other settings applicable to your firmware. Without the required coding, HMI may skip the plugin, so the Android Auto menu entry can be missing even after the files were installed successfully. Apply the coding separately with E-Sys, BimmerCode, or another compatible tool. [NBT-AAD coding requirements](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)
+**CarPlay is not required.** Current NBT-AAD builds can use **Use WiFi Direct Network** or **Android Auto over USB (beta)** in the head unit's Android Auto settings, followed by **Restart**. Wi-Fi Direct needs working Wi-Fi/Miracast and the coding below. USB needs a data cable. [Clarification from the NBT-AAD author](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)
+
+**Head unit coding before installation.** The author's current list specifies `aktiv` for the following settings.
+
+| Head unit section | Settings |
+| --- | --- |
+| `3000 HMI`, plugin loading | `REMOTE_HMI`, `A4A`, `A4A_REMOTE_APPS` / `A4A_REMOTE_APS` |
+| `3002 AUDIO_TUNER_TRAFFIC`, Bluetooth | `A4A_ANDROID` |
+| `3003 TELEFON_TELEMATIK_ONLINE`, wireless connection | `A4A_WIRELESS_ANDROID` |
+| `3000 HMI`, additionally for Wi-Fi Direct | `ENT_MIRACAST`, `ENT_MC_WLAN_STREAM_DMP`, `ENT_MIRACAST_DISPLAY_SETTINGS`, `WLAN_WIFI_DIRECT`, `WLAN_STATUS`, `WLAN_AP` |
+
+For Wi-Fi Direct, also enable **Vehicle WiFi** under **Manage Mobile Devices → Settings** on the head unit.
+
+The author's coding list uses `A4A_REMOTE_APS`, while the HMI loader documentation uses `A4A_REMOTE_APPS`. Check the available name against your head unit's CAFD. HMI plugin loading itself needs one of `A4A`, `A4A_REMOTE_APPS`, `REMOTE_HMI` or `TOUCH_COMMAND`; the table gives the author's full recommended configuration for Android Auto. Apply the coding separately with E-Sys, BimmerCode, BimmerUtility, ProTool or another compatible tool. [Current NBT-AAD coding requirements](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)
 
 ## Getting started
 
