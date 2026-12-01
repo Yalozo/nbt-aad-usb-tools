@@ -210,9 +210,49 @@ ENGLISH = {
     'Подготавливает письмо разработчику с текущим журналом во вложении. Проверьте журнал и отправьте письмо из своего почтового приложения.': 'Prepares an email draft with the current log attached. Review the log and send the draft from your mail app.',
     'Получает список доступных релизов NBT-AAD из GitHub. Нужен интернет. Головное устройство не изменяется.': 'Gets the available NBT-AAD releases from GitHub. Requires internet access. Leaves the head unit untouched.',
     'Проверить релизы': 'Check Releases',
+    'Требования': 'Requirements',
+    (
+        "CarPlay не требуется. Используйте Wi-Fi Direct или USB (бета) в настройках Android Auto на ГУ, затем Restart.\n"
+        "\n"
+        "Кодирование по списку автора, все значения aktiv.\n"
+        "3000 HMI — REMOTE_HMI, A4A, A4A_REMOTE_APPS\n"
+        "(в списке автора A4A_REMOTE_APS; сверяйте с CAFD).\n"
+        "3002 AUDIO_TUNER_TRAFFIC — A4A_ANDROID.\n"
+        "3003 TELEFON_TELEMATIK_ONLINE — A4A_WIRELESS_ANDROID.\n"
+        "\n"
+        "Дополнительно для Wi-Fi Direct, раздел 3000 HMI.\n"
+        "ENT_MIRACAST, ENT_MC_WLAN_STREAM_DMP,\n"
+        "ENT_MIRACAST_DISPLAY_SETTINGS, WLAN_WIFI_DIRECT,\n"
+        "WLAN_STATUS, WLAN_AP — aktiv.\n"
+        "Manage Mobile Devices → Settings → Vehicle WiFi — включить.\n"
+        "\n"
+        "Для Wi-Fi Direct нужны Wi-Fi/Miracast, для USB — кабель с передачей данных. Кодирование выполняется отдельно.\n"
+        "\n"
+        "Актуальный список автора\n"
+        "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md"
+    ): (
+        "CarPlay is not required. Use Wi-Fi Direct or USB (beta) in the head unit's Android Auto settings, then Restart.\n"
+        "\n"
+        "Coding from the author's list, all values aktiv.\n"
+        "3000 HMI — REMOTE_HMI, A4A, A4A_REMOTE_APPS\n"
+        "(A4A_REMOTE_APS in the author's list; check the CAFD).\n"
+        "3002 AUDIO_TUNER_TRAFFIC — A4A_ANDROID.\n"
+        "3003 TELEFON_TELEMATIK_ONLINE — A4A_WIRELESS_ANDROID.\n"
+        "\n"
+        "Additionally for Wi-Fi Direct, under 3000 HMI.\n"
+        "ENT_MIRACAST, ENT_MC_WLAN_STREAM_DMP,\n"
+        "ENT_MIRACAST_DISPLAY_SETTINGS, WLAN_WIFI_DIRECT,\n"
+        "WLAN_STATUS, WLAN_AP — aktiv.\n"
+        "Manage Mobile Devices → Settings → Vehicle WiFi — enable.\n"
+        "\n"
+        "Wi-Fi Direct needs Wi-Fi/Miracast; USB needs a data cable. Apply the coding separately.\n"
+        "\n"
+        "Current list from the author\n"
+        "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md"
+    ),
     'Беспроводной Android Auto': 'Wireless Android Auto',
     'BMW и MINI с NBT Evo · бесплатный установщик ': 'BMW and MINI with NBT Evo · free installer ',
-    '\nБез CarPlay используйте Wi-Fi Direct или USB (бета) в настройках Android Auto.': '\nWithout CarPlay, use Wi-Fi Direct or USB (beta) in the Android Auto settings.',
+    '\nCarPlay не требуется. Используйте Wi-Fi Direct или USB (бета). Кодирование — в «Требованиях».': '\nCarPlay is not required. Use Wi-Fi Direct or USB (beta). See Requirements for coding.',
     'Исходный проект NBT-AAD': 'NBT-AAD project',
     'Мой бортжурнал на Drive2': 'My Drive2 journal',
     'IP головного устройства': 'Head unit IP',

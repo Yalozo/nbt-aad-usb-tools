@@ -114,6 +114,10 @@ public class MainActivity extends Activity {
         TextView intro = new TextView(this);
         intro.setText("Подключите ENET через USB–Ethernet или подключите телефон и ГУ к одной локальной сети. Включите зажигание.");
         layout.addView(intro);
+        TextView compatibility = new TextView(this);
+        compatibility.setText("CarPlay не требуется. Для Wi-Fi Direct проверьте кодирование в «Требованиях».");
+        layout.addView(compatibility);
+        addButton(layout, "Требования и кодирование", this::showRequirements);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setIndeterminate(true);
         progress.setVisibility(View.GONE);
@@ -197,6 +201,32 @@ public class MainActivity extends Activity {
         try { output.setText(SshReader.text(readLog())); }
         catch (IOException e) { output.setText("Не удалось прочитать журнал."); }
         startJob(null, false, this::refreshSaved);
+    }
+
+    private void showRequirements() {
+        new AlertDialog.Builder(this)
+            .setTitle("Требования и кодирование")
+            .setMessage(
+                "CarPlay не требуется. Используйте Wi-Fi Direct или USB (бета) в настройках Android Auto на ГУ, затем Restart.\n" +
+                "\n" +
+                "Кодирование по списку автора, все значения aktiv.\n" +
+                "3000 HMI — REMOTE_HMI, A4A, A4A_REMOTE_APPS\n" +
+                "(в списке автора A4A_REMOTE_APS; сверяйте с CAFD).\n" +
+                "3002 AUDIO_TUNER_TRAFFIC — A4A_ANDROID.\n" +
+                "3003 TELEFON_TELEMATIK_ONLINE — A4A_WIRELESS_ANDROID.\n" +
+                "\n" +
+                "Дополнительно для Wi-Fi Direct, раздел 3000 HMI.\n" +
+                "ENT_MIRACAST, ENT_MC_WLAN_STREAM_DMP,\n" +
+                "ENT_MIRACAST_DISPLAY_SETTINGS, WLAN_WIFI_DIRECT,\n" +
+                "WLAN_STATUS, WLAN_AP — aktiv.\n" +
+                "Manage Mobile Devices → Settings → Vehicle WiFi — включить.\n" +
+                "\n" +
+                "Для Wi-Fi Direct нужны Wi-Fi/Miracast, для USB — кабель с передачей данных. Кодирование выполняется отдельно.\n" +
+                "\n" +
+                "Актуальный список автора\n" +
+                "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md")
+            .setPositiveButton("Понятно", null)
+            .show();
     }
 
     private void addButton(LinearLayout layout, String title, Runnable action) {

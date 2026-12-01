@@ -7,8 +7,8 @@ android {
         applicationId 'ru.nbtaad.prototype'
         minSdk 23
         targetSdk 28
-        versionCode 16
-        versionName '1.0.10'
+        versionCode 17
+        versionName '1.0.11'
     }
     lint {
         // APK distribution is through GitHub. Keep the tested ENET behavior

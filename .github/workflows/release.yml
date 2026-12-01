@@ -57,45 +57,55 @@ jobs:
               release = (await github.rest.repos.createRelease({owner, repo, tag_name: tag,
                 target_commitish: sha, name: 'NBT-AAD PC ' + version + ' — Windows / macOS',
                 draft: true, prerelease: false,
-                body: '## Русский\n\n' +
-                  'Бесплатный установщик беспроводного Android Auto для BMW и MINI с NBT Evo. ' +
-                  'Выберите язык в правом верхнем углу. Путь к журналу и кнопка отправки остаются видимыми при уменьшении окна.\n\n' +
-                  'Поддержаны поиск ГУ по Ethernet и Wi-Fi, сохранение сетевого маршрута при открытии SSH, ' +
-                  'проверка встроенного PF и восстановление конфигурации при полной очистке. ' +
-                  'Перезагрузка выполняется через UDS ECUReset 11 01, включая работу при закрытом SSH.\n\n' +
-                  'В журнале теперь видны VIN автомобиля из ответа шлюза, VIN из ответа ГУ и версия прошивки NBT Evo после входа по SSH. ' +
-                  'При ретрофите VIN автомобиля и ГУ могут отличаться. Кнопка отправки прикладывает журнал вместе с VIN.\n\n' +
-                  'Перед установкой включите A4A и REMOTE_HMI (aktiv) в разделе 3000 HMI кодирования ГУ. ' +
-                  'Без нужного кодирования пункт Android Auto может отсутствовать даже после успешной установки. ' +
-                  '[Требования к кодированию](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md).\n\n' +
-                  'Без активированного CarPlay используйте Wi-Fi Direct или USB (бета) в настройках Android Auto на ГУ.\n\n' +
-                  'Перед открытием SSH программа проверяет, отвечает ли само ГУ по диагностике. ' +
-                  'Если отвечает только шлюз, программа остановится и подскажет проверить Ethernet/OABR при ретрофите.\n\n' +
-                  'Подключите ENET и включите зажигание. Если SSH закрыт, для автоматического открытия нужен стабильный интернет.\n\n' +
-                  'Распакуйте архив и запустите EXE на Windows. На macOS распакуйте также вложенный ZIP и перенесите .app в «Программы». ' +
-                  'Инструкции по первому запуску сборки Mac с ad-hoc подписью приведены ниже.\n\n' +
-                  '[Windows](https://github.com/' + owner + '/' + repo + '/blob/main/windows/README.md) · ' +
-                  '[macOS](https://github.com/' + owner + '/' + repo + '/blob/main/macos/README.md) · ' +
-                  '[Drive2](https://www.drive2.ru/l/747198416496362487/)\n\n' +
-                  '## English\n\n' +
-                  'Free wireless Android Auto installer for BMW and MINI with NBT Evo. ' +
-                  'Choose the language at the top right. The log path and Send Log stay visible when the window shrinks.\n\n' +
-                  'Includes Ethernet and Wi-Fi discovery, preserved routing during SSH activation, embedded PF verification, ' +
-                  'and PF cleanup during full removal. Restart uses UDS ECUReset 11 01 and works with SSH closed.\n\n' +
-                  'The log now records the vehicle VIN from the gateway, the VIN from the head unit reply, and the NBT Evo firmware version after SSH login. ' +
-                  'A retrofitted head unit may have a different VIN. Send Log attaches the log with these entries.\n\n' +
-                  'Before installation, enable A4A and REMOTE_HMI (aktiv) under 3000 HMI in the head unit coding. ' +
-                  'Without the required coding, the Android Auto menu entry may be missing even after a successful installation. ' +
-                  '[Coding requirements](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md).\n\n' +
-                  'Without active CarPlay, use Wi-Fi Direct or USB (beta) in the head unit’s Android Auto settings.\n\n' +
-                  'Before requesting SSH activation, the app checks for a diagnostic reply from the head unit. ' +
-                  'If only the gateway responds, the app stops and prompts retrofit owners to check Ethernet/OABR.\n\n' +
-                  'Connect ENET and turn on the ignition. A stable internet connection is required to open SSH automatically if it is closed.\n\n' +
-                  'Extract the archive and run the EXE on Windows. On macOS, also extract the nested ZIP and move the .app to Applications. ' +
-                  'See the first-launch instructions for the ad-hoc-signed Mac build.\n\n' +
-                  '[Windows](https://github.com/' + owner + '/' + repo + '/blob/main/windows/README.en.md) · ' +
-                  '[macOS](https://github.com/' + owner + '/' + repo + '/blob/main/macos/README.en.md)\n\n' +
-                  'NBT-AAD загружается из исходного проекта. / NBT-AAD is downloaded from the upstream project.'})).data;
+                body: "## Русский\n" +
+                  "\n" +
+                  "Обновлены требования и справка установщиков Windows, macOS и Android.\n" +
+                  "\n" +
+                  "**CarPlay не требуется.** В актуальных сборках NBT-AAD можно использовать **Use WiFi Direct Network** или **Android Auto over USB (beta)** в настройках Android Auto на ГУ, затем выполнить **Restart**. Для Wi-Fi Direct нужны работающие Wi-Fi/Miracast и приведённое ниже кодирование. Для USB нужен кабель с передачей данных. [Уточнение автора NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)\n" +
+                  "\n" +
+                  "**Кодирование ГУ перед установкой.** В актуальном списке автора для следующих параметров указано значение `aktiv`.\n" +
+                  "\n" +
+                  "| Раздел ГУ | Параметры |\n" +
+                  "| --- | --- |\n" +
+                  "| `3000 HMI`, загрузка плагина | `REMOTE_HMI`, `A4A`, `A4A_REMOTE_APPS` / `A4A_REMOTE_APS` |\n" +
+                  "| `3002 AUDIO_TUNER_TRAFFIC`, Bluetooth | `A4A_ANDROID` |\n" +
+                  "| `3003 TELEFON_TELEMATIK_ONLINE`, беспроводное подключение | `A4A_WIRELESS_ANDROID` |\n" +
+                  "| `3000 HMI`, дополнительно для Wi-Fi Direct | `ENT_MIRACAST`, `ENT_MC_WLAN_STREAM_DMP`, `ENT_MIRACAST_DISPLAY_SETTINGS`, `WLAN_WIFI_DIRECT`, `WLAN_STATUS`, `WLAN_AP` |\n" +
+                  "\n" +
+                  "Для Wi-Fi Direct также включите **Vehicle WiFi** в **Manage Mobile Devices → Settings** на ГУ.\n" +
+                  "\n" +
+                  "В списке кодирования автора используется имя `A4A_REMOTE_APS`, а в описании загрузки HMI — `A4A_REMOTE_APPS`. Сверяйте доступное имя с CAFD своего ГУ. Для самой загрузки плагина HMI достаточно одного из `A4A`, `A4A_REMOTE_APPS`, `REMOTE_HMI` или `TOUCH_COMMAND`; таблица приводит полный рекомендованный автором набор для работы Android Auto. Кодирование выполняется отдельно через E-Sys, BimmerCode, BimmerUtility, ProTool или другой совместимый инструмент. [Актуальные требования NBT-AAD к кодированию](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)\n" +
+                  "\n" +
+                  "В приложениях доступна кнопка «Требования». Кодирование выполняется отдельно до настройки подключения Android Auto.\n" +
+                  "\n" +
+                  "Распакуйте Windows-архив и запустите EXE. На macOS выберите arm64 или x86_64 и распакуйте вложенный ZIP с приложением. Для Android установите APK.\n" +
+                  "\n" +
+                  "[Windows](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/windows/README.md) · [macOS](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/macos/README.md) · [Android](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/android-prototype/README.md)\n" +
+                  "\n" +
+                  "## English\n" +
+                  "\n" +
+                  "Updated requirements and built-in help for the Windows, macOS and Android installers.\n" +
+                  "\n" +
+                  "**CarPlay is not required.** Current NBT-AAD builds can use **Use WiFi Direct Network** or **Android Auto over USB (beta)** in the head unit's Android Auto settings, followed by **Restart**. Wi-Fi Direct needs working Wi-Fi/Miracast and the coding below. USB needs a data cable. [Clarification from the NBT-AAD author](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)\n" +
+                  "\n" +
+                  "**Head unit coding before installation.** The author's current list specifies `aktiv` for the following settings.\n" +
+                  "\n" +
+                  "| Head unit section | Settings |\n" +
+                  "| --- | --- |\n" +
+                  "| `3000 HMI`, plugin loading | `REMOTE_HMI`, `A4A`, `A4A_REMOTE_APPS` / `A4A_REMOTE_APS` |\n" +
+                  "| `3002 AUDIO_TUNER_TRAFFIC`, Bluetooth | `A4A_ANDROID` |\n" +
+                  "| `3003 TELEFON_TELEMATIK_ONLINE`, wireless connection | `A4A_WIRELESS_ANDROID` |\n" +
+                  "| `3000 HMI`, additionally for Wi-Fi Direct | `ENT_MIRACAST`, `ENT_MC_WLAN_STREAM_DMP`, `ENT_MIRACAST_DISPLAY_SETTINGS`, `WLAN_WIFI_DIRECT`, `WLAN_STATUS`, `WLAN_AP` |\n" +
+                  "\n" +
+                  "For Wi-Fi Direct, also enable **Vehicle WiFi** under **Manage Mobile Devices → Settings** on the head unit.\n" +
+                  "\n" +
+                  "The author's coding list uses `A4A_REMOTE_APS`, while the HMI loader documentation uses `A4A_REMOTE_APPS`. Check the available name against your head unit's CAFD. HMI plugin loading itself needs one of `A4A`, `A4A_REMOTE_APPS`, `REMOTE_HMI` or `TOUCH_COMMAND`; the table gives the author's full recommended configuration for Android Auto. Apply the coding separately with E-Sys, BimmerCode, BimmerUtility, ProTool or another compatible tool. [Current NBT-AAD coding requirements](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md)\n" +
+                  "\n" +
+                  "Use the Requirements button in the app to read the coding list. Apply the coding separately before setting up the Android Auto connection.\n" +
+                  "\n" +
+                  "Extract the Windows download and run the EXE. On macOS, choose arm64 or x86_64 and extract the nested application ZIP. Install the APK on Android.\n" +
+                  "\n" +
+                  "[Windows](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/windows/README.en.md) · [macOS](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/macos/README.en.md) · [Android](https://github.com/Yalozo/nbt-aad-usb-tools/blob/main/android-prototype/README.md)"})).data;
             }
             const existing = (await github.rest.repos.listReleaseAssets({owner, repo, release_id: release.id})).data;
             for (const artifact of packages) {

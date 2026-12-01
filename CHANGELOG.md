@@ -1,5 +1,10 @@
 # Changes
 
+## Windows/macOS app 0.1.21 / Android 1.0.11
+
+- State explicitly that CarPlay is optional and document Wi-Fi Direct and USB connection choices.
+- Show the author's full HMI, Bluetooth and Wi-Fi Direct coding list in the installer requirements dialog and all platform guides, including Vehicle WiFi and the A4A_REMOTE_APS/A4A_REMOTE_APPS naming difference.
+
 ## Windows/macOS app 0.1.20
 
 - Wait for SSH EOF or channel close and drain stdout/stderr before accepting an exit status. This fixes incomplete binary readback that could report a checksum mismatch although the uploaded file was intact.

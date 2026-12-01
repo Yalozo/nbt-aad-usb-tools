@@ -31,6 +31,26 @@ DRIVE2 = 'https://www.drive2.ru/l/747198416496362487/'
 SUPPORT_EMAIL = 'avyalozo@gmail.com'
 CAR_PREPARATION_NOTE = 'Подключите кабель ENET к автомобилю и включите зажигание.'
 SSH_INTERNET_NOTE = 'Стабильный интернет нужен для открытия SSH на ГУ, если он ещё закрыт.'
+REQUIREMENTS_HELP = (
+    "CarPlay не требуется. Используйте Wi-Fi Direct или USB (бета) в настройках Android Auto на ГУ, затем Restart.\n"
+    "\n"
+    "Кодирование по списку автора, все значения aktiv.\n"
+    "3000 HMI — REMOTE_HMI, A4A, A4A_REMOTE_APPS\n"
+    "(в списке автора A4A_REMOTE_APS; сверяйте с CAFD).\n"
+    "3002 AUDIO_TUNER_TRAFFIC — A4A_ANDROID.\n"
+    "3003 TELEFON_TELEMATIK_ONLINE — A4A_WIRELESS_ANDROID.\n"
+    "\n"
+    "Дополнительно для Wi-Fi Direct, раздел 3000 HMI.\n"
+    "ENT_MIRACAST, ENT_MC_WLAN_STREAM_DMP,\n"
+    "ENT_MIRACAST_DISPLAY_SETTINGS, WLAN_WIFI_DIRECT,\n"
+    "WLAN_STATUS, WLAN_AP — aktiv.\n"
+    "Manage Mobile Devices → Settings → Vehicle WiFi — включить.\n"
+    "\n"
+    "Для Wi-Fi Direct нужны Wi-Fi/Miracast, для USB — кабель с передачей данных. Кодирование выполняется отдельно.\n"
+    "\n"
+    "Актуальный список автора\n"
+    "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/coding-requirements.md"
+)
 DOWNLOADED_COLOR = '#14623b'
 ETHERNET_HELP = ('Оставьте IP-адреса пустыми для автоматического поиска по активным '
                  'интерфейсам Ethernet и Wi-Fi. Если здесь указан IPv4 компьютера, поиск пройдёт '
@@ -124,13 +144,14 @@ class App:
         self.localized(ttk.Label(frame), 'BMW и MINI с NBT Evo · бесплатный установщик ',
                        __version__).pack(anchor='w', pady=(2, 8))
         self.localized(ttk.Label(frame, foreground='#526970'), CAR_PREPARATION_NOTE, '\n',
-                       SSH_INTERNET_NOTE, '\nБез CarPlay используйте Wi-Fi Direct или USB (бета) в настройках Android Auto.').pack(anchor='w')
+                       SSH_INTERNET_NOTE, '\nCarPlay не требуется. Используйте Wi-Fi Direct или USB (бета). Кодирование — в «Требованиях».').pack(anchor='w')
         links = ttk.Frame(frame)
         links.pack(fill='x', pady=(6, 10))
         for title, url in [('Исходный проект NBT-AAD', UPSTREAM), ('Мой бортжурнал на Drive2', DRIVE2)]:
             button = self.localized(ttk.Label(links, foreground='#008d91', cursor='hand2'), title)
             button.pack(side='left', padx=(0, 25))
             button.bind('<Button-1>', lambda event, url=url: webbrowser.open(url))
+        self.add_button(links, 'Требования', self.show_requirements).pack(side='left')
         connection = ttk.Frame(frame)
         connection.pack(fill='x')
         self.host = tk.StringVar(value=config.get('host', ''))
@@ -247,6 +268,9 @@ class App:
         if text in BUTTON_HELP:
             self.add_tooltip(button, BUTTON_HELP[text])
         return button
+
+    def show_requirements(self):
+        messagebox.showinfo(self.tr('Требования'), self.tr(REQUIREMENTS_HELP), parent=self.root)
 
     def set_status(self, message):
         self.status_message = message
