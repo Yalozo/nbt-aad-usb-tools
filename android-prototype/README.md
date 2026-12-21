@@ -51,3 +51,7 @@
 ## Сборка
 
 Проект требует Android SDK Platform 35 и JDK 17. APK рассчитан на Android 6.0 и новее. Из каталога проекта запустите `./build-local.sh testDebugUnitTest --offline` при наличии локального SDK и кэша зависимостей. В Android Studio можно собрать debug APK через меню **Build**. Результат находится в `app/build/outputs/apk/debug/app-debug.apk`. Сборка автоматически включает `../nbt-aad.sh`. Бинарники NBT-AAD загружаются отдельно из [официальных релизов](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases).
+
+## Поддержка kombi-player
+
+Начиная с NBT-AAD v1.9.131, `kombi-player` выводит карту Android Auto на совместимую приборную панель или HUD. Установщик скачивает файл из того же релиза, проверяет SHA-256, размер и ARM ELF32 и устанавливает его в `/opt/aa/kombi-player` с правами 755. В меню Android Auto выберите **Settings → Cluster & HUD → Cluster map profile**. Комплекты v1.9.131 и новее, скачанные предыдущим установщиком без плеера, необходимо скачать повторно. Старые полные комплекты поддерживаются. При откате на релиз без плеера его прежняя копия переносится в резервную папку, при удалении он также убирается. [Описание функции](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/blob/main/milestone-7/src/cluster/video/README.md)

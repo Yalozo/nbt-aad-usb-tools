@@ -17,6 +17,7 @@ final class HeadUnitInstaller {
     }
 
     private static final String DAEMON = "/opt/aa/nbt-aad";
+    private static final String PLAYER = "/opt/aa/kombi-player";
     private static final String HELPER = "/opt/aa/pf_aa";
     private static final String PLUGIN = "/opt/hmi/ID5/data/ro/Plugins/NbtAad";
     private static final String PF_VERSION = "pf_aa ([0-9]+(?:\\.[0-9]+)+):";
@@ -45,6 +46,7 @@ final class HeadUnitInstaller {
             files.put("nbt-aad", payload.get("nbt-aad"));
             for (String name : ReleaseStore.PLUGIN) files.put("release/" + name, payload.get("release/" + name));
             if (payload.containsKey("pf_aa")) files.put("pf_aa", payload.get("pf_aa"));
+            if (payload.containsKey("kombi-player")) files.put("kombi-player", payload.get("kombi-player"));
         }
         long total = 0;
         for (byte[] bytes : files.values()) total += bytes.length;
@@ -89,8 +91,10 @@ final class HeadUnitInstaller {
             if (install) {
                 verify = "test -s " + DAEMON + " && test -s " + PLUGIN + "/libNbtAad.so";
                 if (files.containsKey("pf_aa")) verify += " && test -s " + HELPER + " && test -x " + HELPER;
+                verify += files.containsKey("kombi-player") ? " && test -s " + PLAYER + " && test -x " + PLAYER
+                    : " && test ! -e " + PLAYER;
             } else {
-                verify = "test ! -e " + DAEMON + " && test ! -e " + PLUGIN + " && test ! -e " + HELPER;
+                verify = "test ! -e " + DAEMON + " && test ! -e " + PLUGIN + " && test ! -e " + HELPER + " && test ! -e " + PLAYER;
                 if (purge) verify += " && test ! -e /opt/aa && test ! -e /var/opt/aa"
                     + " && test ! -e /opt/nbt-aad-usb-tools-backups && test ! -e /var/opt/nbt-aad-usb-tools-backups";
             }
@@ -113,6 +117,7 @@ final class HeadUnitInstaller {
         paths.put("nbt-aad", DAEMON);
         for (String name : ReleaseStore.PLUGIN) paths.put("release/" + name, PLUGIN + "/" + name);
         paths.put("pf_aa", HELPER);
+        paths.put("kombi-player", PLAYER);
         byte[] daemon = new byte[0], helper = new byte[0];
         for (Map.Entry<String, String> entry : paths.entrySet()) {
             String path = SshReader.quote(entry.getValue());
@@ -126,6 +131,13 @@ final class HeadUnitInstaller {
                     break;
                 case "release/libNbtAad.so":
                     logVersion("Плагин", data, "(?<![A-Za-z0-9_-])(rhmiapp-[0-9]+[A-Za-z0-9_.-]*)(?=[ \\x00(])");
+                    break;
+                case "kombi-player":
+                    if (data.length == 0) log.write("kombi-player отсутствует.");
+                    else {
+                        try { ReleaseStore.validateElf(data); log.write("kombi-player установлен."); }
+                        catch (IOException e) { log.write("kombi-player: некорректный ARM ELF32."); }
+                    }
                     break;
                 case "pf_aa":
                     helper = data;

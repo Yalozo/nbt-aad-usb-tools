@@ -22,6 +22,12 @@ def tr(message, language=None):
 
 
 ENGLISH = {
+    'Повторяющийся файл релиза: ': 'Duplicate release asset: ',
+    'В релизе отсутствует kombi-player.': 'The release is missing kombi-player.',
+    'Комплект не содержит kombi-player. Скачайте релиз заново.': 'The package is missing kombi-player. Download the release again.',
+    'kombi-player установлен.': 'kombi-player is installed.',
+    'kombi-player: файл не является корректным ARM ELF32.': 'kombi-player is not a valid ARM ELF32 file.',
+    'kombi-player отсутствует.': 'kombi-player is absent.',
     'Неверный порт SSH.': 'Invalid SSH port.',
     'Введите пароль root.': 'Enter the root password.',
     'Ожидалось подключение к QNX на NBT Evo.': 'Expected a QNX connection to NBT Evo.',

@@ -7,7 +7,7 @@ LC_ALL=C
 export LC_ALL
 umask 077
 
-VERSION=0.4.5
+VERSION=0.4.6
 REMOTE_NODE=/net/hu-omap
 FS_ROOT=/fs/sda0
 AA=/opt/aa
@@ -51,7 +51,7 @@ exists() { [ -e "$1" ] || [ -L "$1" ]; }
 
 usage() {
     cat <<'EOF'
-NBT-AAD USB Tools 0.4.5
+NBT-AAD USB Tools 0.4.6
 Usage: sh nbt-aad.sh install|uninstall|status [options]
   --usb /mnt/umass...   Select one USB drive explicitly
   --source PATH        Use a private /var/opt/nbt-aad-pc-<32 hex> SSH upload
@@ -142,7 +142,7 @@ done <<EOF
 $credentials
 EOF
 [ "$root_found" -eq 1 ] && [ "$root_invalid" -eq 0 ] || die 'Root SSH access could not be verified with pidin (effective UID must be 0).'
-for target in "$AA" "$AA/nbt-aad" "$AA/pf_aa" "$AA/pf.bak" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
+for target in "$AA" "$AA/nbt-aad" "$AA/kombi-player" "$AA/pf_aa" "$AA/pf.bak" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
     [ ! -L "$target" ] || die "Refusing a symbolic-link target: $target"
 done
 for target in "$AA" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
@@ -150,6 +150,7 @@ for target in "$AA" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
 done
 
 daemon_pids() {
+    process_binary=${1:-nbt-aad}
     # %a = PID, %A = arguments (QNX 6.5). Match argv[0] exactly, never grep
     # the script name or trust a stale PID in nbt-aad-state.
     listing=$(pidin -F '%a %A') || die 'Cannot read the process list with pidin.'
@@ -157,7 +158,7 @@ daemon_pids() {
     while read -r process_pid process_name process_arguments; do
         case "$process_pid" in ''|0|*[!0-9]*) continue ;; esac
         case "$process_name" in
-            nbt-aad|*/nbt-aad)
+            "$process_binary"|*/"$process_binary")
                 case "$seen_pids" in *" $process_pid "*) continue ;; esac
                 echo "$process_pid"
                 seen_pids="$seen_pids$process_pid " ;;
@@ -169,7 +170,7 @@ EOF
 
 if [ "$ACTION" = status ]; then
     say "NBT-AAD USB Tools $VERSION"
-    for target in "$AA/nbt-aad" "$AA/pf.bak" "$PLUGIN" "$SETTINGS"; do
+    for target in "$AA/nbt-aad" "$AA/kombi-player" "$AA/pf.bak" "$PLUGIN" "$SETTINGS"; do
         if exists "$target"; then say "Present: $target"; else say "Absent:  $target"; fi
     done
     if exists "$AA/pf_aa"; then
@@ -179,6 +180,8 @@ if [ "$ACTION" = status ]; then
     fi
     pids=$(daemon_pids) || exit 1
     say "Daemon PID(s): ${pids:-none}"
+    pids=$(daemon_pids kombi-player) || exit 1
+    say "Kombi player PID(s): ${pids:-none}"
     say "Backups: $BACKUPS ; $VAR_BACKUPS"
     exit 0
 fi
@@ -302,6 +305,7 @@ validate_payload() (
     trap 'exit 143' 15
     check_elf "$USB/nbt-aad"
     if exists "$USB/pf_aa"; then check_elf "$USB/pf_aa"; fi
+    if exists "$USB/kombi-player"; then check_elf "$USB/kombi-player"; fi
     check_elf "$PAYLOAD/libNbtAad.so"
     for item in $FILES; do
         [ ! -L "$PAYLOAD/$item" ] || die "Refusing a symbolic-link payload: $item"
@@ -548,7 +552,7 @@ fi
 if [ "$ACTION" = uninstall ] && [ "$REMOVE_MODE" = keep ] && [ -d "$AA" ]; then
     mkdir "$BACKUP/staged-aa"
     cp -Rp "$AA/." "$BACKUP/staged-aa/"
-    rm -f "$BACKUP/staged-aa/nbt-aad" "$BACKUP/staged-aa/pf_aa"
+    rm -f "$BACKUP/staged-aa/nbt-aad" "$BACKUP/staged-aa/pf_aa" "$BACKUP/staged-aa/kombi-player"
     say 'Configuration files in /opt/aa and /var/opt/aa will remain in place.'
 fi
 if [ "$ACTION" = install ]; then
@@ -565,6 +569,14 @@ if [ "$ACTION" = install ]; then
         chmod 755 "$BACKUP/staged-aa/pf_aa"
         diff "$USB/pf_aa" "$BACKUP/staged-aa/pf_aa" >/dev/null 2>&1 || die 'pf_aa copy verification failed.'
         say 'Optional pf_aa staged and verified.'
+    fi
+    # Remove a stale player when returning to a release predating it.
+    rm -f "$BACKUP/staged-aa/kombi-player"
+    if exists "$USB/kombi-player"; then
+        cp "$USB/kombi-player" "$BACKUP/staged-aa/kombi-player"
+        chmod 755 "$BACKUP/staged-aa/kombi-player"
+        diff "$USB/kombi-player" "$BACKUP/staged-aa/kombi-player" >/dev/null 2>&1 || die 'kombi-player copy verification failed.'
+        say 'kombi-player staged and verified.'
     fi
     for item in $FILES; do
         cp "$PAYLOAD/$item" "$BACKUP/staged-plugin/$item"
@@ -586,6 +598,17 @@ while :; do
     pids=$(daemon_pids) || exit 1
     [ -n "$pids" ] || break
     [ "$remaining" -gt 0 ] || die 'Daemon is still running. No application files were moved; use Force Stop and retry.'
+    sleep 1
+    remaining=$((remaining - 1))
+done
+
+# The daemon owns the player supervisor. Allow its cleanup to finish before
+# moving executables; never interrupt its renderer resources mid-cleanup.
+remaining=20
+while :; do
+    pids=$(daemon_pids kombi-player) || exit 1
+    [ -n "$pids" ] || break
+    [ "$remaining" -gt 0 ] || die 'kombi-player is still running. No application files were moved; Force Stop or reboot and retry.'
     sleep 1
     remaining=$((remaining - 1))
 done

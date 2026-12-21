@@ -210,7 +210,11 @@ class Installer:
             present = 'test -s /opt/aa/nbt-aad && test -s /opt/hmi/ID5/data/ro/Plugins/NbtAad/libNbtAad.so'
             if action == 'install' and 'pf_aa' in files:
                 present += ' && test -s /opt/aa/pf_aa && test -x /opt/aa/pf_aa'
-            absent = ('test ! -e /opt/aa/nbt-aad && test ! -e /opt/hmi/ID5/data/ro/Plugins/NbtAad'
+            if 'kombi-player' in files:
+                present += ' && test -s /opt/aa/kombi-player && test -x /opt/aa/kombi-player'
+            else:
+                present += ' && test ! -e /opt/aa/kombi-player'
+            absent = ('test ! -e /opt/aa/kombi-player && test ! -e /opt/aa/nbt-aad && test ! -e /opt/hmi/ID5/data/ro/Plugins/NbtAad'
                       if removal == 'keep' else
                       'test ! -e /opt/aa && test ! -e /opt/hmi/ID5/data/ro/Plugins/NbtAad && '
                       'test ! -e /var/opt/aa && test ! -e /opt/nbt-aad-usb-tools-backups && '

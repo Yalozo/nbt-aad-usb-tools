@@ -61,6 +61,7 @@ def installed_versions(session, node, cache, log):
     paths = {'nbt-aad': '/opt/aa/nbt-aad', **{
         'release/' + name: '/opt/hmi/ID5/data/ro/Plugins/NbtAad/' + name for name in FILES}}
     paths['pf_aa'] = '/opt/aa/pf_aa'
+    paths['kombi-player'] = '/opt/aa/kombi-player'
     payloads = {}
     for name, path in paths.items():
         quoted = shlex.quote(path)
@@ -81,13 +82,23 @@ def installed_versions(session, node, cache, log):
             continue
         version = embedded_version(data, plugin)
         lines.append(title + ': ' + (version or tr('номер сборки не найден в файле')) + '.')
+    player = payloads['kombi-player']
+    if player:
+        try:
+            validate_elf(player)
+            lines.append(tr('kombi-player установлен.'))
+        except PackageError:
+            lines.append(tr('kombi-player: файл не является корректным ARM ELF32.'))
+    else:
+        lines.append(tr('kombi-player отсутствует.'))
     lines.extend(pf_status(session, node, payloads['nbt-aad'], payloads['pf_aa']))
     digests = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
     matches = []
     matched_count = 0
     for package in list_local_packages(cache, log):
         expected = package.metadata['files']
-        if {name: digests[name] for name in expected} == expected:
+        if (bool(player) == ('kombi-player' in expected)
+                and {name: digests[name] for name in expected} == expected):
             if len(expected) > matched_count:
                 matches = []
                 matched_count = len(expected)

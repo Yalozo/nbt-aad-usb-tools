@@ -9,7 +9,8 @@ cache = Path(sys.argv[1])
 releases = list_releases()
 assert releases
 package = download_package(releases[0], cache, print)
-assert len(package.files()) in (6, 7)
+assert len(package.files()) in (6, 7, 8)
+assert ('kombi-player' in package.files()) == any(a['name'] == 'kombi-player' for a in releases[0]['assets'])
 has_helper = any(a['name'] == 'pf_aa' for a in releases[0]['assets'])
 assert ('pf_aa' in package.files()) == has_helper
 assert cached_package(cache).path == package.path

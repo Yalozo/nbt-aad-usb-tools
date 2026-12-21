@@ -77,19 +77,23 @@ final class ReleaseStore {
             }
             preview = json.optBoolean("prerelease") || PREVIEW.matcher(tag + " " + title).find();
             JSONArray entries = json.getJSONArray("assets");
-            Asset daemon = null, plugin = null, helper = null;
+            Asset daemon = null, plugin = null, helper = null, player = null;
             for (int i = 0; i < entries.length(); i++) {
                 JSONObject entry = entries.getJSONObject(i);
                 String name = entry.getString("name");
                 if ("nbt-aad".equals(name) && daemon == null) daemon = new Asset(entry);
                 else if (name.matches("(?i)releases?\\.zip") && plugin == null) plugin = new Asset(entry);
                 else if ("pf_aa".equals(name) && helper == null) helper = new Asset(entry);
-                else if ("nbt-aad".equals(name) || name.matches("(?i)releases?\\.zip") || "pf_aa".equals(name)) {
+                else if ("kombi-player".equals(name) && player == null) player = new Asset(entry);
+                else if ("nbt-aad".equals(name) || name.matches("(?i)releases?\\.zip") || "pf_aa".equals(name) || "kombi-player".equals(name)) {
                     throw new IOException("Повторяющийся файл релиза " + name);
                 }
             }
             if (daemon == null || plugin == null) throw new IOException("Релиз не содержит полного комплекта.");
-            assets = helper == null ? Arrays.asList(daemon, plugin) : Arrays.asList(daemon, plugin, helper);
+            if (requiresPlayer(tag) && player == null) throw new IOException("В релизе отсутствует kombi-player.");
+            assets = new ArrayList<>(Arrays.asList(daemon, plugin));
+            if (helper != null) assets.add(helper);
+            if (player != null) assets.add(player);
             StringBuilder digests = new StringBuilder();
             for (Asset asset : assets) digests.append(asset.digest);
             id = sha256(digests.toString().getBytes(StandardCharsets.US_ASCII));
@@ -99,6 +103,14 @@ final class ReleaseStore {
             String name = title.equals(tag) ? title : title + " [" + tag + "]";
             return name + " · " + date.substring(0, 10);
         }
+    }
+
+    static boolean requiresPlayer(String tag) {
+        java.util.regex.Matcher version = Pattern.compile("^v([0-9]+)\\.([0-9]+)\\.([0-9]+)(?:$|[-_.])").matcher(tag);
+        if (!version.find()) return false;
+        int major = Integer.parseInt(version.group(1)), minor = Integer.parseInt(version.group(2));
+        int patch = Integer.parseInt(version.group(3));
+        return major > 1 || (major == 1 && (minor > 9 || (minor == 9 && patch >= 131)));
     }
 
     private final File directory;
@@ -187,11 +199,10 @@ final class ReleaseStore {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("nbt-aad", binary);
         files.putAll(unpackPlugin(plugin.verify(readFile(new File(path, plugin.name), plugin.size))));
-        if (release.assets.size() == 3) {
-            Asset helper = release.assets.get(2);
+        for (Asset helper : release.assets.subList(2, release.assets.size())) {
             byte[] data = helper.verify(readFile(new File(path, helper.name), helper.size));
             validateElf(data);
-            files.put("pf_aa", data);
+            files.put(helper.name, data);
         }
         int total = 0;
         for (byte[] bytes : files.values()) total += bytes.length;

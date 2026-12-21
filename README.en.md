@@ -2,7 +2,7 @@
 
 [Русский](README.md)
 
-Install, update, and remove [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on QNX-based NBT Evo ID5/ID6. Installer **0.4.5** finds the flash drive and forwards from `hu-jacinto` to `hu-omap` when needed. For SSH installs, the script installs and checks PF rules when the release provides the utility.
+Install, update, and remove [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on QNX-based NBT Evo ID5/ID6. Installer **0.4.6** finds the flash drive and forwards from `hu-jacinto` to `hu-omap` when needed. For SSH installs, the script installs and checks PF rules when the release provides the utility.
 
 **CarPlay is not required.** Current NBT-AAD builds can use **Use WiFi Direct Network** or **Android Auto over USB (beta)** in the head unit's Android Auto settings, followed by **Restart**. Wi-Fi Direct needs working Wi-Fi/Miracast and the coding below. USB needs a data cable. [Clarification from the NBT-AAD author](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)
 
@@ -48,6 +48,7 @@ The manual USB procedure starts from a root SSH session. It also requires access
 USB/
 ├── nbt-aad.sh
 ├── nbt-aad
+├── kombi-player      # required since v1.9.131 or when supplied
 ├── pf_aa             # optional, if supplied by this release
 └── release/
     ├── libNbtAad.so
@@ -57,7 +58,7 @@ USB/
     └── NbtAad_ALL_Images.zip
 ```
 
-Keep the inner text and image ZIPs intact. The script accepts `release` or `releases` in any case, or the five plugin files at the drive root. Use a single matching package and flash drive. The installer copies the six listed files and optional `pf_aa`, and leaves filter configuration untouched.
+Keep the inner text and image ZIPs intact. The script accepts `release` or `releases` in any case, or the five plugin files at the drive root. Use a single matching package and flash drive. The installer copies the daemon, five plugin files, and `kombi-player` and `pf_aa` when supplied. For v1.9.131 and newer, place `kombi-player` next to `nbt-aad`. USB installation leaves filter configuration untouched unless explicitly requested.
 
 ## Connect and check without installing
 

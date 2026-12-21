@@ -48,14 +48,17 @@ public class HeadUnitInstallerTest {
         files.put("nbt-aad", new byte[]{1});
         for (String name : ReleaseStore.PLUGIN) files.put("release/" + name, new byte[]{2});
         files.put("pf_aa", new byte[]{3});
+        files.put("kombi-player", new byte[]{4});
         new HeadUnitInstaller(hu, line -> {}).change(HeadUnitInstaller.Action.INSTALL, SCRIPT, files);
 
-        assertEquals(8, hu.uploaded.size());
+        assertEquals(9, hu.uploaded.size());
+        assertTrue(hu.uploaded.keySet().stream().anyMatch(path -> path.endsWith("/kombi-player'")));
         int dryRun = indexOf(hu.commands, " --dry-run");
         String dryRunCommand = hu.commands.get(dryRun);
         assertFalse(dryRunCommand.contains(" --pf-embedded"));
         assertEquals(dryRunCommand.substring(0, dryRunCommand.lastIndexOf(" --dry-run")), hu.commands.get(dryRun + 1));
         assertTrue(hu.commands.get(dryRun + 2).contains("test -x /opt/aa/pf_aa"));
+        assertTrue(hu.commands.get(dryRun + 2).contains("test -x /opt/aa/kombi-player"));
         assertTrue(hu.commands.get(dryRun + 3).startsWith("rm -rf '/var/opt/nbt-aad-pc-"));
     }
 

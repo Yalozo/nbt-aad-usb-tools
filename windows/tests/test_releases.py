@@ -35,11 +35,13 @@ def plugin():
             'NbtAad.xml': b'<app/>', **{name: resources() for name in r.FILES[-2:]}}
 
 
-def release(tag='Installer', date='2026-11-03T10:00:00Z', preview=False, helper=False):
+def release(tag='Installer', date='2026-11-03T10:00:00Z', preview=False, helper=False, player=False):
     payloads = [elf(), zip_bytes({'Release/' + name: data for name, data in plugin().items()})]
     names = ['nbt-aad', 'Releases.zip']
     if helper:
         names.append('pf_aa'); payloads.append(elf() + b'pf_aa 1.1: Android Auto')
+    if player:
+        names.append('kombi-player'); payloads.append(elf() + b'cluster player')
     assets = [{'name': name, 'size': len(data), 'digest': 'sha256:' + hashlib.sha256(data).hexdigest(),
                'browser_download_url': f'https://github.com/{r.REPO}/releases/download/{tag}/{name}'}
               for name, data in zip(names, payloads)]
@@ -64,6 +66,41 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(package.files()['release/NbtAad_ALL_Texts.zip'].read_bytes(), resources())
         self.assertEqual(r.cached_package(self.cache).path, package.path)
         self.assertEqual(len(list(self.cache.glob('download-*'))), 0)
+
+    def test_player_and_pf_are_verified_and_cached_together(self):
+        for helper in (False, True):
+            rel, payloads = release('v1.9.133', helper=helper, player=True)
+            package = r.download_package(rel, self.cache, downloader=lambda url, limit: payloads[url])
+            self.assertEqual(len(package.files()), 7 + helper)
+            self.assertEqual(package.files()['kombi-player'].read_bytes(), elf() + b'cluster player')
+            self.assertEqual(r.local_package(self.cache, package.path.name).path, package.path)
+            package.files()['kombi-player'].write_bytes(b'wrong')
+            with self.assertRaises(r.PackageError):
+                r.local_package(self.cache, package.path.name)
+
+    def test_incomplete_modern_release_and_old_cache_are_rejected(self):
+        rel, payloads = release('v1.9.133')
+        with self.assertRaises(r.PackageError):
+            r.select_assets(rel)
+        old = r.download_package(self.release, self.cache, downloader=self.download)
+        metadata = old.metadata
+        metadata['release']['tag_name'] = 'v1.9.131'
+        (old.path / 'package.json').write_text(json.dumps(metadata))
+        with self.assertRaisesRegex(r.PackageError, 'kombi-player'):
+            r.load_package(old.path)
+
+    def test_player_duplicate_and_invalid_binary_are_rejected(self):
+        rel, payloads = release('v1.9.133', player=True)
+        rel['assets'].append(rel['assets'][-1].copy())
+        with self.assertRaises(r.PackageError):
+            r.select_assets(rel)
+        rel['assets'].pop()
+        asset = rel['assets'][-1]
+        data = b'not ELF'
+        payloads[asset['browser_download_url']] = data
+        asset.update(size=len(data), digest='sha256:' + hashlib.sha256(data).hexdigest())
+        with self.assertRaises(r.PackageError):
+            r.download_package(rel, self.cache, downloader=lambda url, limit: payloads[url])
 
     def test_optional_pf_aa_is_verified_cached_and_distinguishes_old_same_tag_package(self):
         old = r.download_package(self.release, self.cache, downloader=self.download)

@@ -172,6 +172,46 @@ class InstallerTest(unittest.TestCase):
         self.assertFalse(self.paths["LOCK"].exists())
         self.assertNotIn("hmi", self.calls.read_text())
 
+    def test_kombi_player_install_downgrade_and_uninstall(self):
+        player = self.usb / 'kombi-player'
+        player.write_bytes(elf(b'player'))
+        self.old_install()
+        self.run_script('install')
+        dest = self.paths['AA'] / 'kombi-player'
+        self.assertEqual(dest.read_bytes(), player.read_bytes())
+        self.assertEqual(dest.stat().st_mode & 0o777, 0o755)
+        player.unlink()
+        self.run_script('install')
+        self.assertFalse(dest.exists())
+        self.assertTrue(any(p.read_bytes() == elf(b'player') for p in self.paths['BACKUPS'].glob('*/aa/kombi-player')))
+        player.write_bytes(elf(b'new player'))
+        self.run_script('install')
+        self.run_script('uninstall', '--keep-config')
+        self.assertFalse(dest.exists())
+        self.assertTrue((self.paths['AA'] / 'nbt-aad.env').exists())
+
+    def test_kombi_player_validation_and_transaction_rollback(self):
+        self.old_install()
+        dest = self.paths['AA'] / 'kombi-player'
+        dest.write_bytes(elf(b'old player'))
+        player = self.usb / 'kombi-player'
+        player.write_bytes(elf(machine=62))
+        self.run_script('install', ok=False)
+        self.assertFalse(self.calls.exists())
+        player.write_bytes(elf(b'new player'))
+        self.fail_rename('/staged-plugin', '/NbtAad')
+        self.run_script('install', ok=False)
+        self.assert_old_intact()
+        self.assertEqual(dest.read_bytes(), elf(b'old player'))
+
+    def test_running_player_blocks_commit_until_it_exits(self):
+        self.old_install()
+        (self.root / 'processes').write_text('99999999 /opt/aa/kombi-player --supervise 123\n')
+        self.stub('sleep', 'exit 0')
+        result = self.run_script('install', ok=False)
+        self.assertIn('kombi-player is still running', result.stderr)
+        self.assert_old_intact()
+
     def test_optional_pf_aa_is_copied_executable_but_never_run(self):
         helper = elf(b'pf_aa 1.1: test')
         (self.usb / 'pf_aa').write_bytes(helper)

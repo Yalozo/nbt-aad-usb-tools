@@ -1,6 +1,10 @@
 package ru.nbtaad.prototype;
 
 import org.junit.Test;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.nio.file.Files;
+import java.io.File;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -10,6 +14,58 @@ import java.util.zip.ZipOutputStream;
 import static org.junit.Assert.*;
 
 public class ReleaseStoreTest {
+    @Test public void modernVersionRequiresClusterPlayer() {
+        assertFalse(ReleaseStore.requiresPlayer("v1.9.130"));
+        assertFalse(ReleaseStore.requiresPlayer("Installer"));
+        assertTrue(ReleaseStore.requiresPlayer("v1.9.131"));
+        assertTrue(ReleaseStore.requiresPlayer("v1.9.132-6wbhud"));
+        assertTrue(ReleaseStore.requiresPlayer("v2.0.0"));
+    }
+
+    @Test public void completePlayerReleaseIsLoadedAndVerifiedFromCache() throws Exception {
+        byte[] binary = validArchive().get("release/libNbtAad.so");
+        byte[] plugin = zip(validArchive());
+        Map<String, byte[]> assets = new LinkedHashMap<>();
+        assets.put("kombi-player", binary);
+        assets.put("nbt-aad", binary);
+        assets.put("Releases.zip", plugin);
+        assets.put("pf_aa", binary);
+        JSONArray entries = new JSONArray();
+        for (Map.Entry<String, byte[]> file : assets.entrySet()) {
+            entries.put(new JSONObject().put("name", file.getKey()).put("size", file.getValue().length)
+                .put("digest", "sha256:" + ReleaseStore.sha256(file.getValue()))
+                .put("browser_download_url", "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases/download/v1.9.133/" + file.getKey()));
+        }
+        JSONObject metadata = new JSONObject().put("tag_name", "v1.9.133")
+            .put("published_at", "2026-12-15T00:00:00Z").put("assets", entries);
+        ReleaseStore.Release release = new ReleaseStore.Release(metadata);
+        File root = Files.createTempDirectory("player-cache").toFile();
+        File dir = new File(root, release.id);
+        assertTrue(dir.mkdir());
+        try {
+            for (Map.Entry<String, byte[]> file : assets.entrySet()) Files.write(new File(dir, file.getKey()).toPath(), file.getValue());
+            Map<String, byte[]> payload = new ReleaseStore(root).readCached(release);
+            assertEquals(8, payload.size());
+            assertArrayEquals(binary, payload.get("kombi-player"));
+            assertArrayEquals(binary, payload.get("pf_aa"));
+            Files.write(new File(dir, "kombi-player").toPath(), new byte[]{1});
+            try {
+                new ReleaseStore(root).readCached(release);
+                fail("Corrupt player accepted");
+            } catch (IOException expected) { }
+        } finally {
+            for (File file : dir.listFiles()) file.delete();
+            dir.delete(); root.delete();
+        }
+        entries.put(entries.getJSONObject(0));
+        try { new ReleaseStore.Release(metadata); fail("Duplicate player accepted"); }
+        catch (IOException expected) { }
+        entries.remove(entries.length() - 1);
+        entries.remove(0);
+        try { new ReleaseStore.Release(metadata); fail("Missing player accepted"); }
+        catch (IOException expected) { }
+    }
+
     @Test public void acceptsCompleteOfficialLayoutAndRejectsUnexpectedFiles() throws Exception {
         Map<String, byte[]> files = validArchive();
         assertEquals(5, ReleaseStore.unpackPlugin(zip(files)).size());

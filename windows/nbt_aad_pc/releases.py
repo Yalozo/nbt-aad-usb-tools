@@ -18,6 +18,7 @@ from .i18n import tr
 
 REPO = 'Sq00ky/Supra-iDrive6-Android-Auto'
 API = f'https://api.github.com/repos/{REPO}/releases?per_page=100'
+OPTIONAL_BINARIES = ('pf_aa', 'kombi-player')
 FILES = ('libNbtAad.so', 'NbtAad.manifest', 'NbtAad.xml',
          'NbtAad_ALL_Texts.zip', 'NbtAad_ALL_Images.zip')
 MAX_ASSET = 32 * 1024 * 1024
@@ -66,16 +67,27 @@ def is_preview(release):
                           (release.get('tag_name') or '') + ' ' + (release.get('name') or '')))
 
 
+def requires_player(tag):
+    # The upstream project ships the cluster player in every release since 1.9.131.
+    match = re.match(r'^v(\d+)\.(\d+)\.(\d+)(?:$|[-_.])', tag)
+    return bool(match and tuple(map(int, match.groups())) >= (1, 9, 131))
+
+
 def select_assets(release):
     assets = release.get('assets', [])
     daemon = [x for x in assets if x.get('name') == 'nbt-aad']
     plugin = [x for x in assets if re.fullmatch(r'releases?\.zip', x.get('name', ''), re.I)]
-    helper = [x for x in assets if x.get('name') == 'pf_aa']
+    optional = []
+    for name in OPTIONAL_BINARIES:
+        matches = [x for x in assets if x.get('name') == name]
+        if len(matches) > 1:
+            raise PackageError(tr('Повторяющийся файл релиза: ') + name)
+        optional.extend(matches)
+    if requires_player(release.get('tag_name', '')) and not any(a['name'] == 'kombi-player' for a in optional):
+        raise PackageError(tr('В релизе отсутствует kombi-player.'))
     if len(daemon) != 1 or len(plugin) != 1:
         raise PackageError(tr('Релиз должен содержать один nbt-aad и один release(s).zip.'))
-    if len(helper) > 1:
-        raise PackageError(tr('В релизе несколько файлов pf_aa.'))
-    for asset in daemon + plugin + helper:
+    for asset in daemon + plugin + optional:
         if not 0 < asset.get('size', 0) <= MAX_ASSET:
             raise PackageError(tr('Недопустимый размер файла релиза.'))
         url = _https(asset.get('browser_download_url', ''))
@@ -83,7 +95,7 @@ def select_assets(release):
             raise PackageError(tr('Файл находится за пределами официального проекта.'))
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', asset.get('digest') or ''):
             raise PackageError(tr('GitHub не предоставил SHA-256 файла. Автоустановка остановлена.'))
-    return (daemon[0], plugin[0], *helper)
+    return (daemon[0], plugin[0], *optional)
 
 
 def list_releases(include_preview=False, downloader=fetch):
@@ -161,8 +173,9 @@ class Package:
     def files(self):
         files = {'nbt-aad': self.path / 'nbt-aad',
                  **{'release/' + name: self.path / 'release' / name for name in FILES}}
-        if isinstance(self.metadata.get('files'), dict) and 'pf_aa' in self.metadata['files']:
-            files['pf_aa'] = self.path / 'pf_aa'
+        for name in OPTIONAL_BINARIES:
+            if isinstance(self.metadata.get('files'), dict) and name in self.metadata['files']:
+                files[name] = self.path / name
         return files
 
 
@@ -189,8 +202,11 @@ def load_package(path):
             raise PackageError(tr('Сохранённый файл изменился: ') + name)
     validate_elf(files['nbt-aad'].read_bytes())
     validate_elf(files['release/libNbtAad.so'].read_bytes())
-    if 'pf_aa' in files:
-        validate_elf(files['pf_aa'].read_bytes())
+    if requires_player(release['tag_name']) and 'kombi-player' not in files:
+        raise PackageError(tr('Комплект не содержит kombi-player. Скачайте релиз заново.'))
+    for name in OPTIONAL_BINARIES:
+        if name in files:
+            validate_elf(files[name].read_bytes())
     return package
 
 
@@ -216,13 +232,14 @@ def download_package(release, cache, log=lambda _: None, downloader=fetch):
         (work / 'release').mkdir()
         (work / 'nbt-aad').write_bytes(payloads[0])
         helper_files = []
-        if len(payloads) == 3:
-            validate_elf(payloads[2])
-            (work / 'pf_aa').write_bytes(payloads[2])
-            helper_files.append(work / 'pf_aa')
+        for asset, data in zip(assets[2:], payloads[2:]):
+            validate_elf(data)
+            path = work / asset['name']
+            path.write_bytes(data)
+            helper_files.append(path)
         for name, data in plugin.items():
             (work / 'release' / name).write_bytes(data)
-        metadata = {'schema': 2 if helper_files else 1, 'downloaded_at': datetime.now(timezone.utc).isoformat(),
+        metadata = {'schema': 3 if any(p.name == 'kombi-player' for p in helper_files) else (2 if helper_files else 1), 'downloaded_at': datetime.now(timezone.utc).isoformat(),
                     'release': {k: release.get(k) for k in
                     ('id', 'name', 'tag_name', 'published_at', 'html_url', 'prerelease')},
                     'assets': [{k: a[k] for k in ('name', 'digest', 'size')} for a in assets],

@@ -26,6 +26,7 @@ class InstalledVersionTest(unittest.TestCase):
             class Reader:
                 def run(self, command, **kwargs):
                     calls.append(command)
+                    if '/kombi-player;' in command: return b''
                     if '/pf_aa;' in command:
                         return files.get('pf_aa', b'')
                     for name, data in files.items():
@@ -45,7 +46,7 @@ class InstalledVersionTest(unittest.TestCase):
 
     def test_status_matches_helper_hash_reports_version_and_checks_configuration(self):
         with tempfile.TemporaryDirectory() as temp:
-            rel, payloads = release(helper=True)
+            rel, payloads = release(helper=True, player=True)
             package = download_package(rel, Path(temp), downloader=lambda url, limit: payloads[url])
             data = {name.split('/')[-1]: path.read_bytes() for name, path in package.files().items()}
             class Reader:
@@ -56,7 +57,11 @@ class InstalledVersionTest(unittest.TestCase):
                     raise AssertionError(command)
             result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None)
             self.assertIn('pf_aa: 1.1', result)
-            self.assertIn('SHA-256 всех 7 файлов', result)
+            self.assertIn('SHA-256 всех 8 файлов', result)
+            self.assertIn('kombi-player установлен', result)
+            data['kombi-player'] += b'changed'
+            self.assertNotIn('Комплект совпадает', installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None))
+            data['kombi-player'] = package.files()['kombi-player'].read_bytes()
             data['pf_aa'] += b'changed'
             changed = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None)
             self.assertNotIn('Комплект совпадает', changed)

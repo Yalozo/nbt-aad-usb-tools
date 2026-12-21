@@ -1,5 +1,10 @@
 # Changes
 
+## Windows/macOS app 0.1.22 / Android 1.0.12 / Shared installer 0.4.6
+
+- Support the `kombi-player` executable shipped with NBT-AAD since v1.9.131. Verify its release hash and ARM ELF32 header, cache, transfer, install and include it in installed-file matching. Reject incomplete modern cached packages.
+- Stage the player with the daemon, wait for its processes to exit, preserve the old copy in the transactional backup, and remove it on downgrade or uninstall. USB installs accept the same player beside the daemon.
+
 ## Windows/macOS app 0.1.21 / Android 1.0.11
 
 - State explicitly that CarPlay is optional and document Wi-Fi Direct and USB connection choices.

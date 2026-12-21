@@ -141,6 +141,15 @@ class ControllerTest(unittest.TestCase):
         self.assertNotIn('diagnostic-reset', self.commands())
         self.assertTrue(self.session.closed)
 
+    def test_kombi_player_is_uploaded_and_verified(self):
+        player = self.root / 'kombi-player'
+        player.write_bytes(b'player')
+        original = self.package.files
+        self.package.files = lambda: {**original(), 'kombi-player': player}
+        self.execute()
+        self.assertIn(b'player', self.session.uploads.values())
+        self.assertIn('test -x /opt/aa/kombi-player', self.commands())
+
     def test_optional_pf_aa_is_uploaded_for_the_shared_script(self):
         helper = self.root / 'pf_aa'
         helper.write_bytes(b'validated package helper')
