@@ -1,24 +1,24 @@
 {
   "application": "NBT-AAD PC",
   "platform": "Windows",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "method": "Pillow ImageGrab single-window capture of the running Tk app",
   "head_unit_connected": false,
   "packages": [
     {
-      "id": 461852862,
-      "name": "v1.9.124",
-      "tag_name": "v1.9.124",
-      "published_at": "2026-11-28T20:52:59Z",
-      "html_url": "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases/tag/v1.9.124",
+      "id": 471591097,
+      "name": "v1.9.131",
+      "tag_name": "v1.9.131",
+      "published_at": "2026-12-06T22:28:29Z",
+      "html_url": "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases/tag/v1.9.131",
       "prerelease": false
     },
     {
-      "id": 462599852,
-      "name": "v1.9.125",
-      "tag_name": "v1.9.125",
-      "published_at": "2026-11-29T19:18:15Z",
-      "html_url": "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases/tag/v1.9.125",
+      "id": 483802772,
+      "name": "v1.9.133",
+      "tag_name": "v1.9.133",
+      "published_at": "2026-12-15T19:57:32Z",
+      "html_url": "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/releases/tag/v1.9.133",
       "prerelease": false
     }
   ]
