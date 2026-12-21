@@ -1,5 +1,9 @@
 # Changes
 
+## Windows/macOS app 0.1.23 / Android 1.0.13 / Shared installer 0.4.7
+
+- Status checks the actual kombi-player file type, size and execute permission. Empty files, directories, symlinks and missing execute permission are reported independently of absence. Windows/macOS and Android verify the ELF header and include the player in matching only when it passes the file checks. Missing players on NBT-AAD v1.9.131 and newer prompt an installation update.
+
 ## Windows/macOS app 0.1.22 / Android 1.0.12 / Shared installer 0.4.6
 
 - Support the `kombi-player` executable shipped with NBT-AAD since v1.9.131. Verify its release hash and ARM ELF32 header, cache, transfer, install and include it in installed-file matching. Reject incomplete modern cached packages.

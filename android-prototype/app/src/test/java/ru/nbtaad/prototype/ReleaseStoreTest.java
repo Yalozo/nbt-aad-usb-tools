@@ -48,6 +48,19 @@ public class ReleaseStoreTest {
             assertEquals(8, payload.size());
             assertArrayEquals(binary, payload.get("kombi-player"));
             assertArrayEquals(binary, payload.get("pf_aa"));
+            Files.write(new File(dir, "release.json").toPath(), metadata.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            for (String state : new String[]{"present", "absent", "not-executable"}) {
+                java.util.List<String> logs = new java.util.ArrayList<>();
+                new HeadUnitInstaller((command, input, timeout, limit) -> {
+                    if (command.equals("/bin/sh -s -- status")) return ("Kombi player file: " + state + " (/opt/aa/kombi-player)\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    for (Map.Entry<String, byte[]> file : payload.entrySet()) {
+                        String name = file.getKey().substring(file.getKey().lastIndexOf('/') + 1);
+                        if (command.contains("/" + name + "';")) return file.getValue();
+                    }
+                    return new byte[0];
+                }, logs::add).status(new byte[0], new ReleaseStore(root));
+                assertEquals(state.equals("present"), logs.stream().anyMatch(line -> line.startsWith("Совпадение всех файлов по SHA-256:")));
+            }
             Files.write(new File(dir, "kombi-player").toPath(), new byte[]{1});
             try {
                 new ReleaseStore(root).readCached(release);

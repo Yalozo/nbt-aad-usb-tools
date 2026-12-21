@@ -111,7 +111,10 @@ final class HeadUnitInstaller {
     }
 
     void status(byte[] script, ReleaseStore releases) throws Exception {
-        runLogged("/bin/sh -s -- status", script, 30000);
+        String status = runLogged("/bin/sh -s -- status", script, 30000);
+        Matcher playerStatus = Pattern.compile("^Kombi player file: ([a-z-]+) \\(/opt/aa/kombi-player\\)\\r?$", Pattern.MULTILINE).matcher(status);
+        String playerState = playerStatus.find() ? playerStatus.group(1) : "unknown";
+        boolean playerVerified = false;
         Map<String, String> digests = new LinkedHashMap<>();
         Map<String, String> paths = new LinkedHashMap<>();
         paths.put("nbt-aad", DAEMON);
@@ -120,6 +123,7 @@ final class HeadUnitInstaller {
         paths.put("kombi-player", PLAYER);
         byte[] daemon = new byte[0], helper = new byte[0];
         for (Map.Entry<String, String> entry : paths.entrySet()) {
+            if (entry.getKey().equals("kombi-player") && !playerState.equals("present")) continue;
             String path = SshReader.quote(entry.getValue());
             byte[] data = session.run("if test -f " + path + " && test ! -L " + path + "; then cat " + path + "; fi",
                 null, 120000, ReleaseStore.MAX_ASSET);
@@ -133,17 +137,32 @@ final class HeadUnitInstaller {
                     logVersion("Плагин", data, "(?<![A-Za-z0-9_-])(rhmiapp-[0-9]+[A-Za-z0-9_.-]*)(?=[ \\x00(])");
                     break;
                 case "kombi-player":
-                    if (data.length == 0) log.write("kombi-player отсутствует.");
-                    else {
-                        try { ReleaseStore.validateElf(data); log.write("kombi-player установлен."); }
-                        catch (IOException e) { log.write("kombi-player: некорректный ARM ELF32."); }
-                    }
+                    try {
+                        ReleaseStore.validateElf(data);
+                        playerVerified = true;
+                        log.write("kombi-player установлен.");
+                    } catch (IOException e) { log.write("kombi-player: некорректный ARM ELF32."); }
                     break;
                 case "pf_aa":
                     helper = data;
                     break;
                 default: break;
             }
+        }
+        switch (playerState) {
+            case "present": break;
+            case "absent":
+                log.write("kombi-player отсутствует.");
+                String daemonVersion = findVersion(daemon, "Build: (v[0-9]+(?:\\.[0-9]+){1,3}[A-Za-z0-9_.-]*)(?=[ \\x00(])");
+                if (daemonVersion != null && ReleaseStore.requiresPlayer(daemonVersion)) {
+                    log.write("Для этой версии NBT-AAD требуется kombi-player. Обновите установку.");
+                }
+                break;
+            case "empty": log.write("kombi-player: файл пуст."); break;
+            case "invalid": log.write("kombi-player: ожидается обычный файл, а не каталог или ссылка."); break;
+            case "unreadable": log.write("kombi-player: файл недоступен для чтения."); break;
+            case "not-executable": log.write("kombi-player: отсутствует право на запуск."); break;
+            default: log.write("Не удалось определить состояние kombi-player."); break;
         }
         reportPfStatus(daemon, helper);
         List<ReleaseStore.Release> local = releases.local(log);
@@ -152,6 +171,7 @@ final class HeadUnitInstaller {
             Map<String, byte[]> files;
             try { files = releases.readCached(release); }
             catch (Exception e) { continue; }
+            if (files.containsKey("kombi-player") ? !playerVerified : !playerState.equals("absent")) continue;
             if (files.size() != digests.size()) continue;
             boolean identical = true;
             for (Map.Entry<String, byte[]> entry : files.entrySet()) {

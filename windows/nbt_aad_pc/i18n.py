@@ -22,6 +22,12 @@ def tr(message, language=None):
 
 
 ENGLISH = {
+    'Для этой версии NBT-AAD требуется kombi-player. Обновите установку.': 'This NBT-AAD version requires kombi-player. Update the installation.',
+    'kombi-player: файл пуст.': 'kombi-player: the file is empty.',
+    'kombi-player: ожидается обычный файл, а не каталог или ссылка.': 'kombi-player: expected a regular file, not a directory or link.',
+    'kombi-player: файл недоступен для чтения.': 'kombi-player: the file is not readable.',
+    'kombi-player: отсутствует право на запуск.': 'kombi-player: the file is not executable.',
+    'Не удалось определить состояние kombi-player.': 'Could not determine kombi-player status.',
     'Повторяющийся файл релиза: ': 'Duplicate release asset: ',
     'В релизе отсутствует kombi-player.': 'The release is missing kombi-player.',
     'Комплект не содержит kombi-player. Скачайте релиз заново.': 'The package is missing kombi-player. Download the release again.',

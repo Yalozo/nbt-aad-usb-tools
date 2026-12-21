@@ -7,7 +7,7 @@ LC_ALL=C
 export LC_ALL
 umask 077
 
-VERSION=0.4.6
+VERSION=0.4.7
 REMOTE_NODE=/net/hu-omap
 FS_ROOT=/fs/sda0
 AA=/opt/aa
@@ -51,7 +51,7 @@ exists() { [ -e "$1" ] || [ -L "$1" ]; }
 
 usage() {
     cat <<'EOF'
-NBT-AAD USB Tools 0.4.6
+NBT-AAD USB Tools 0.4.7
 Usage: sh nbt-aad.sh install|uninstall|status [options]
   --usb /mnt/umass...   Select one USB drive explicitly
   --source PATH        Use a private /var/opt/nbt-aad-pc-<32 hex> SSH upload
@@ -143,6 +143,7 @@ $credentials
 EOF
 [ "$root_found" -eq 1 ] && [ "$root_invalid" -eq 0 ] || die 'Root SSH access could not be verified with pidin (effective UID must be 0).'
 for target in "$AA" "$AA/nbt-aad" "$AA/kombi-player" "$AA/pf_aa" "$AA/pf.bak" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
+    if [ "$ACTION" = status ] && [ "$target" = "$AA/kombi-player" ]; then continue; fi
     [ ! -L "$target" ] || die "Refusing a symbolic-link target: $target"
 done
 for target in "$AA" "$PLUGIN" "$SETTINGS" "$BACKUPS" "$VAR_BACKUPS"; do
@@ -170,9 +171,26 @@ EOF
 
 if [ "$ACTION" = status ]; then
     say "NBT-AAD USB Tools $VERSION"
-    for target in "$AA/nbt-aad" "$AA/kombi-player" "$AA/pf.bak" "$PLUGIN" "$SETTINGS"; do
+    for target in "$AA/nbt-aad" "$AA/pf.bak" "$PLUGIN" "$SETTINGS"; do
         if exists "$target"; then say "Present: $target"; else say "Absent:  $target"; fi
     done
+    player=$AA/kombi-player
+    if [ -L "$player" ]; then
+        player_state=invalid
+    elif ! exists "$player"; then
+        player_state=absent
+    elif [ ! -f "$player" ]; then
+        player_state=invalid
+    elif [ ! -s "$player" ]; then
+        player_state=empty
+    elif [ ! -r "$player" ]; then
+        player_state=unreadable
+    elif [ ! -x "$player" ]; then
+        player_state=not-executable
+    else
+        player_state=present
+    fi
+    say "Kombi player file: $player_state ($player)"
     if exists "$AA/pf_aa"; then
         say "Standalone PF utility: $AA/pf_aa"
     else

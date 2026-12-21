@@ -509,6 +509,32 @@ class InstallerTest(unittest.TestCase):
         self.run_script('install', '--source', str(link), ok=False)
         self.assertFalse(self.calls.exists())
 
+    def test_player_status_distinguishes_invalid_files_and_permissions(self):
+        self.old_install()
+        player = self.paths['AA'] / 'kombi-player'
+        def check(state):
+            previous = self.snapshot()
+            output = self.run_script('status').stdout
+            self.assertIn(f'Kombi player file: {state} ({player})', output)
+            self.assertEqual(self.snapshot(), previous)
+        check('absent')
+        player.touch()
+        check('empty')
+        player.write_bytes(elf(b'player'))
+        player.chmod(0o644)
+        check('not-executable')
+        player.chmod(0o755)
+        check('present')
+        (self.root / 'processes').write_text('12345 /opt/aa/kombi-player --supervise 42\n')
+        self.assertIn('Kombi player PID(s): 12345', self.run_script('status').stdout)
+        player.unlink()
+        player.mkdir()
+        check('invalid')
+        player.rmdir()
+        player.symlink_to(self.root / 'missing')
+        check('invalid')
+        self.assertFalse(self.calls.exists())
+
     def test_status_is_read_only(self):
         self.old_install()
         before = self.snapshot()

@@ -59,7 +59,7 @@ jobs:
                 draft: true, prerelease: false,
                 body: "## Русский\n" +
                   "\n" +
-                  "Добавлена поддержка kombi-player во всех установщиках. NBT-AAD v1.9.131 и новее: плеер загружается и проверяется вместе с остальными файлами, устанавливается в /opt/aa/kombi-player. При откате и удалении активная копия убирается. Ранее скачанные неполные комплекты необходимо скачать заново.\n" +
+                  "Уточнена проверка состояния kombi-player во всех установщиках: отдельно отображаются отсутствие, пустой файл, неверный тип файла и отсутствие права запуска. NBT-AAD v1.9.131 и новее: плеер загружается и проверяется вместе с остальными файлами, устанавливается в /opt/aa/kombi-player. При откате и удалении активная копия убирается. Ранее скачанные неполные комплекты необходимо скачать заново.\n" +
                   "\n" +
                   "**CarPlay не требуется.** В актуальных сборках NBT-AAD можно использовать **Use WiFi Direct Network** или **Android Auto over USB (beta)** в настройках Android Auto на ГУ, затем выполнить **Restart**. Для Wi-Fi Direct нужны работающие Wi-Fi/Miracast и приведённое ниже кодирование. Для USB нужен кабель с передачей данных. [Уточнение автора NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)\n" +
                   "\n" +
@@ -84,7 +84,7 @@ jobs:
                   "\n" +
                   "## English\n" +
                   "\n" +
-                  "All installers now support kombi-player (NBT-AAD v1.9.131 and later), with verified downloads, transactional installation, status checks, downgrade and removal. Re-download incomplete cached packages.\n" +
+                  "All installers now distinguish absent, empty, invalid-type and non-executable kombi-player files in Status. Verified downloads, transactional installation, downgrade and removal are supported for NBT-AAD v1.9.131 and later. Re-download incomplete cached packages.\n" +
                   "\n" +
                   "**CarPlay is not required.** Current NBT-AAD builds can use **Use WiFi Direct Network** or **Android Auto over USB (beta)** in the head unit's Android Auto settings, followed by **Restart**. Wi-Fi Direct needs working Wi-Fi/Miracast and the coding below. USB needs a data cable. [Clarification from the NBT-AAD author](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)\n" +
                   "\n" +

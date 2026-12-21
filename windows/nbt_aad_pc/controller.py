@@ -175,7 +175,7 @@ class Installer:
                 # No staging or writes to the HU in status mode.
                 command = on_omap(node, '/bin/sh -s -- status')
                 status = session.run(command, data=script).decode('utf-8', errors='replace')
-                versions = installed_versions(session, node, self.state / 'packages', self.log)
+                versions = installed_versions(session, node, self.state / 'packages', self.log, status)
                 return versions + '\n\n' + status
             candidate = '/var/opt/nbt-aad-pc-' + uuid.uuid4().hex
             try:

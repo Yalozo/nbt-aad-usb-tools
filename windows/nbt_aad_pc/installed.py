@@ -3,7 +3,7 @@ import hashlib
 import re
 import shlex
 from paramiko import SSHException
-from .releases import FILES, MAX_ASSET, list_local_packages, validate_elf, PackageError
+from .releases import FILES, MAX_ASSET, list_local_packages, validate_elf, PackageError, requires_player
 from .ssh import on_omap, RemoteError, RemoteExitError
 from .i18n import tr
 
@@ -57,13 +57,20 @@ def pf_status(session, node, daemon, helper):
     return lines
 
 
-def installed_versions(session, node, cache, log):
+def installed_versions(session, node, cache, log, status):
+    # The shared status script checks the actual file type, size and permissions.
+    # A missing or malformed status marker must never be treated as absence.
+    match = re.search(r'^Kombi player file: ([a-z-]+) \(/opt/aa/kombi-player\)\r?$', status, re.MULTILINE)
+    player_state = match[1] if match else 'unknown'
     paths = {'nbt-aad': '/opt/aa/nbt-aad', **{
         'release/' + name: '/opt/hmi/ID5/data/ro/Plugins/NbtAad/' + name for name in FILES}}
     paths['pf_aa'] = '/opt/aa/pf_aa'
     paths['kombi-player'] = '/opt/aa/kombi-player'
     payloads = {}
     for name, path in paths.items():
+        if name == 'kombi-player' and player_state != 'present':
+            payloads[name] = b''
+            continue
         quoted = shlex.quote(path)
         # No symlink traversal and no creation of remote scratch files.
         command = 'if test -f ' + quoted + ' && test ! -L ' + quoted + '; then cat ' + quoted + '; fi'
@@ -83,22 +90,35 @@ def installed_versions(session, node, cache, log):
         version = embedded_version(data, plugin)
         lines.append(title + ': ' + (version or tr('номер сборки не найден в файле')) + '.')
     player = payloads['kombi-player']
-    if player:
+    player_verified = False
+    if player_state == 'present':
         try:
             validate_elf(player)
+            player_verified = True
             lines.append(tr('kombi-player установлен.'))
         except PackageError:
             lines.append(tr('kombi-player: файл не является корректным ARM ELF32.'))
-    else:
+    elif player_state == 'absent':
         lines.append(tr('kombi-player отсутствует.'))
+        version = embedded_version(payloads['nbt-aad'])
+        if version and requires_player(version):
+            lines.append(tr('Для этой версии NBT-AAD требуется kombi-player. Обновите установку.'))
+    else:
+        messages = {
+            'empty': 'kombi-player: файл пуст.',
+            'invalid': 'kombi-player: ожидается обычный файл, а не каталог или ссылка.',
+            'unreadable': 'kombi-player: файл недоступен для чтения.',
+            'not-executable': 'kombi-player: отсутствует право на запуск.',
+        }
+        lines.append(tr(messages.get(player_state, 'Не удалось определить состояние kombi-player.')))
     lines.extend(pf_status(session, node, payloads['nbt-aad'], payloads['pf_aa']))
     digests = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
     matches = []
     matched_count = 0
     for package in list_local_packages(cache, log):
         expected = package.metadata['files']
-        if (bool(player) == ('kombi-player' in expected)
-                and {name: digests[name] for name in expected} == expected):
+        player_matches = player_verified if 'kombi-player' in expected else player_state == 'absent'
+        if player_matches and {name: digests[name] for name in expected} == expected:
             if len(expected) > matched_count:
                 matches = []
                 matched_count = len(expected)

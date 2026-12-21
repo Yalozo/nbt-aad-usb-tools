@@ -8,6 +8,10 @@ from nbt_aad_pc.ssh import RemoteExitError
 from test_releases import release, elf
 
 
+def player_status(state):
+    return f"Kombi player file: {state} (/opt/aa/kombi-player)\n"
+
+
 class InstalledVersionTest(unittest.TestCase):
     def test_build_banners_not_random_version_or_ambiguous_strings(self):
         data = elf() + b'\0Build: v1.8.66-kombi-bt (%s %s)\n\0unrelated v9.9.9'
@@ -34,11 +38,11 @@ class InstalledVersionTest(unittest.TestCase):
                             return data
                     raise AssertionError(command)
             with patch('nbt_aad_pc.releases.fetch', side_effect=AssertionError('network')):
-                result = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None)
+                result = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None, player_status('absent'))
                 self.assertIn('SHA-256 всех 6 файлов', result)
                 self.assertIn('manual-build', result)
                 files['release/NbtAad.xml'] += b'changed'
-                changed = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None)
+                changed = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None, player_status('absent'))
                 self.assertNotIn('Комплект совпадает', changed)
             self.assertTrue(all(c.startswith('on -f /net/hu-omap /bin/sh -c ') for c in calls))
             self.assertTrue(all('/net/hu-omap/' not in c for c in calls))
@@ -55,15 +59,20 @@ class InstalledVersionTest(unittest.TestCase):
                     for name, content in data.items():
                         if '/' + name + ';' in command: return content
                     raise AssertionError(command)
-            result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None)
+            result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status('present'))
             self.assertIn('pf_aa: 1.1', result)
             self.assertIn('SHA-256 всех 8 файлов', result)
             self.assertIn('kombi-player установлен', result)
+            for state in ('absent', 'empty', 'not-executable', 'unreadable', 'invalid', 'unknown'):
+                with self.subTest(state=state):
+                    result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status(state))
+                    self.assertNotIn('kombi-player установлен', result)
+                    self.assertNotIn('Комплект совпадает', result)
             data['kombi-player'] += b'changed'
-            self.assertNotIn('Комплект совпадает', installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None))
+            self.assertNotIn('Комплект совпадает', installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status('present')))
             data['kombi-player'] = package.files()['kombi-player'].read_bytes()
             data['pf_aa'] += b'changed'
-            changed = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None)
+            changed = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status('present'))
             self.assertNotIn('Комплект совпадает', changed)
 
     def test_status_recognizes_embedded_pf_and_checks_it_on_omap(self):
@@ -80,7 +89,7 @@ class InstalledVersionTest(unittest.TestCase):
                         if '/nbt-aad;' in command:
                             return elf() + b'pf_aa 1.3 (built into nbt-aad): Android Auto'
                         return b''
-                result = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None)
+                result = installed_versions(Reader(), 'hu-jacinto', Path(temp), lambda _: None, player_status('absent'))
                 self.assertIn('pf_aa встроен в nbt-aad: 1.3', result)
                 expected = {0: 'Проверка PF пройдена', 9: 'Правила сейчас не активны', 7: 'неполную настройку'}
                 self.assertIn(expected[code], result)
@@ -97,15 +106,26 @@ class InstalledVersionTest(unittest.TestCase):
                     return b'pf_aa 1.3 (built into nbt-aad): Android Auto'
                 return b''
         with tempfile.TemporaryDirectory() as temp:
-            result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None)
+            result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status('absent'))
         self.assertIn('PF: файл утилиты не является корректным ARM ELF32', result)
         self.assertFalse(any('--pf-check' in command for command in commands))
+
+    def test_missing_player_required_by_modern_daemon(self):
+        class Reader:
+            def run(self, command, **kwargs):
+                if '/nbt-aad;' in command:
+                    return elf() + b'Build: v1.9.133 (test)'
+                return b''
+        with tempfile.TemporaryDirectory() as temp:
+            result = installed_versions(Reader(), 'hu-omap', Path(temp), lambda _: None, player_status('absent'))
+        self.assertIn('kombi-player отсутствует', result)
+        self.assertIn('Для этой версии NBT-AAD требуется kombi-player', result)
 
     def test_absent_install_does_not_guess_latest_or_stale_logs(self):
         class Empty:
             def run(self, *args, **kwargs):
                 return b''
         with tempfile.TemporaryDirectory() as temp:
-            result = installed_versions(Empty(), 'hu-omap', Path(temp), lambda _: None)
+            result = installed_versions(Empty(), 'hu-omap', Path(temp), lambda _: None, player_status('absent'))
         self.assertIn('Нет данных для определения версии NBT-AAD', result)
         self.assertNotIn('v1.', result)

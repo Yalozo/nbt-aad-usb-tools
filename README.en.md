@@ -2,7 +2,7 @@
 
 [Русский](README.md)
 
-Install, update, and remove [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on QNX-based NBT Evo ID5/ID6. Installer **0.4.6** finds the flash drive and forwards from `hu-jacinto` to `hu-omap` when needed. For SSH installs, the script installs and checks PF rules when the release provides the utility.
+Install, update, and remove [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto) on QNX-based NBT Evo ID5/ID6. Installer **0.4.7** finds the flash drive and forwards from `hu-jacinto` to `hu-omap` when needed. For SSH installs, the script installs and checks PF rules when the release provides the utility.
 
 **CarPlay is not required.** Current NBT-AAD builds can use **Use WiFi Direct Network** or **Android Auto over USB (beta)** in the head unit's Android Auto settings, followed by **Restart**. Wi-Fi Direct needs working Wi-Fi/Miracast and the coding below. USB needs a data cable. [Clarification from the NBT-AAD author](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/discussions/376#discussioncomment-19984939)
 
